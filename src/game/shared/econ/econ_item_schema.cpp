@@ -2306,6 +2306,7 @@ m_bIsPackBundle( false ),
 m_pOwningPackBundle( NULL ),
 m_bIsPackItem( false ),
 m_bBaseItem( false ),
+m_bWhitelisted(false),
 m_pszItemLogClassname( NULL ),
 m_pszItemIconClassname( NULL ),
 m_pszDatabaseAuditTable( NULL ),
@@ -3177,6 +3178,7 @@ bool CEconItemDefinition::BInitFromKV( KeyValues *pKVItem, CUtlVector<CUtlString
 	m_bHidden = m_pKVItem->GetInt( "hidden", 0 ) != 0;
 	m_bShouldShowInArmory = m_pKVItem->GetInt( "show_in_armory", 0 ) != 0;
 	m_bBaseItem = m_pKVItem->GetInt( "baseitem", 0 ) != 0;
+	m_bWhitelisted = m_pKVItem->GetInt("blacklist", 0) != 1;
 	m_pszItemLogClassname = m_pKVItem->GetString( "item_logname", NULL );
 	m_pszItemIconClassname = m_pKVItem->GetString( "item_iconname", NULL );
 	m_pszDatabaseAuditTable = m_pKVItem->GetString( "database_audit_table", NULL );
@@ -5318,6 +5320,7 @@ bool CEconItemSchema::BInitItems( KeyValues *pKVItems, CUtlVector<CUtlString> *p
 					"Item definition index %d must be greater than or equal to zero", nItemIndex );
 
 				CEconItemDefinition *pItemDef = CreateEconItemDefinition();
+
 				nMapIndex = m_mapItems.Insert( nItemIndex, pItemDef );
 				m_mapItemsSorted.Insert( nItemIndex, pItemDef );
 				SCHEMA_INIT_SUBSTEP( m_mapItems[nMapIndex]->BInitFromKV( pKVItem, pVecErrors ) );
@@ -5616,6 +5619,27 @@ bool CEconItemSchema::BInitOperationDefinitions( KeyValues *pKVGameInfo, KeyValu
 	return SCHEMA_INIT_SUCCESS();
 }
 
+bool CEconItemSchema::FindItemInWhitelist(int index)
+{
+	const CEconItemDefinition* pItemDef = GetItemSchema()->GetItemDefinition(index);
+
+#if defined(TF_DLL) || defined(TF_CLIENT_DLL)
+	const CTFItemDefinition* pDef = dynamic_cast<const CTFItemDefinition*>(pItemDef);
+	if (!pDef)
+		return false;
+#endif
+
+	if (pItemDef != NULL)
+	{
+		bool bShouldLoad = (pItemDef->IsWhitelisted());
+
+		// already on whitelist.
+		if (bShouldLoad)
+			return true;
+	}
+
+	return false;
+}
 
 //-----------------------------------------------------------------------------
 // Purpose:	Initializes the timed rewards section of the schema

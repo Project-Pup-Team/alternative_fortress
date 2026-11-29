@@ -549,6 +549,11 @@ void CArmoryPanel::SetFilterTo( int iItemDef, armory_filters_t nFilter )
 			Assert( bFoundMatchingFilter );
 #endif
 
+			bool bFinalCheck = GetItemSchema()->FindItemInWhitelist(pDef->GetDefinitionIndex());
+
+			if (!bFinalCheck)
+				continue;
+
 			if ( DefPassesFilter( pDef, m_CurrentFilter ) )
 			{
 				m_FilteredItemList.AddToTail( pDef->GetDefinitionIndex() );

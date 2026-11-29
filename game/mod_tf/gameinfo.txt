@@ -1,6 +1,6 @@
 "GameInfo"
 {
-	game					"My Fortress"
+	game					"Alternative Fortress"
 	type 					multiplayer_only
 	nomodels				1
 	nohimodel 				1

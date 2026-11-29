@@ -2931,6 +2931,20 @@ const char *CBackpackPanel::GetGreyOutItemPanelReason( CItemModelPanel *pItemPan
 			}
 		}
 	}
+	else
+	{
+		if (pItemPanel->HasItem())
+		{
+			CEconItemView* pItemView = pItemPanel->GetItem();
+			CTFItemDefinition* pDef = pItemView->GetStaticData();
+
+			//instead of deleting the item in the panel, grey the panel out.
+			if (!GetItemSchema()->FindItemInWhitelist(pDef->GetDefinitionIndex()))
+			{
+				return "#Econ_GreyOutReason_CannotBeUsedInMod";
+			}
+		}
+	}
 
 	return NULL;
 }

@@ -318,6 +318,9 @@ int	CTFInventoryManager::GetAllUsableItemsForSlot( int iClass, int iSlot, CUtlVe
 		if ( !bIsAccountIndex && !pItemData->CanBeUsedByClass(iClass) )
 			continue;
 
+		if (!GetItemSchema()->FindItemInWhitelist(pItemData->GetDefinitionIndex()))
+			continue;
+
 		// Passing in iSlot of -1 finds all items usable by the class
 		if ( iSlot >= 0 && pItem->GetStaticData()->GetLoadoutSlot( iClass ) != iSlot )
 			continue;
@@ -356,7 +359,13 @@ CEconItemView *CTFInventoryManager::GetItemInLoadoutForClass( int iClass, int iS
 	if ( !pInv )
 		return GetBaseItemForClass( iClass, iSlot );
 
-	return pInv->GetItemInLoadout( iClass, iSlot );
+	CEconItemView *pItem = pInv->GetItemInLoadout(iClass, iSlot);
+	CTFItemDefinition* pItemData = pItem->GetStaticData();
+
+	if (pItem && !GetItemSchema()->FindItemInWhitelist(pItemData->GetDefinitionIndex()))
+		return GetBaseItemForClass(iClass, iSlot);
+
+	return pItem;
 }
 
 CEconItemView *CTFInventoryManager::GetItemInLoadoutForAccount( int iSlot, CSteamID *pID )

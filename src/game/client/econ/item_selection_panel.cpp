@@ -1158,6 +1158,10 @@ const char *CEquipSlotItemSelectionPanel::GetItemNotSelectableReason( const CEco
 
 	CTFItemDefinition *pItemData = pItem->GetStaticData();
 
+	//instead of deleting the item in the panel, grey the panel out.
+	if (!GetItemSchema()->FindItemInWhitelist(pItemData->GetDefinitionIndex()))
+		return "#Econ_GreyOutReason_CannotBeUsedInMod";
+
 	if ( !pItemData->CanBeUsedByClass(m_iClass) )
 		return "#Econ_GreyOutReason_CannotBeUsedByThisClass";
 
@@ -1387,6 +1391,11 @@ const char *CItemCriteriaSelectionPanel::GetItemNotSelectableReason( const CEcon
 		return NULL;
 
 	CTFItemDefinition *pItemData = pItem->GetStaticData();
+
+	//instead of deleting the item in the panel, grey the panel out.
+	if (!GetItemSchema()->FindItemInWhitelist(pItemData->GetDefinitionIndex()))
+		return "#Econ_GreyOutReason_CannotBeUsedInMod";
+
 	return m_pCriteria->BEvaluate( pItemData ) ? NULL : "";
 }
 
@@ -1441,6 +1450,11 @@ const char *CCraftingItemSelectionPanel::GetItemNotSelectableReason( const CEcon
 	if ( m_pOnlyAllowUniqueQuality && m_pOnlyAllowUniqueQuality->IsSelected() && pItem->GetQuality() != AE_UNIQUE )
 		return "#Econ_GreyOutReason_ItemSpecialQuality";
 
+	//instead of deleting the item in the panel, grey the panel out.
+	CTFItemDefinition* pItemData = pItem->GetStaticData();
+	if (!GetItemSchema()->FindItemInWhitelist(pItemData->GetDefinitionIndex()))
+		return "#Econ_GreyOutReason_CannotBeUsedInMod";
+
 	return BaseClass::GetItemNotSelectableReason( pItem );
 }
 
@@ -1481,6 +1495,10 @@ const char *CAccountSlotItemSelectionPanel::GetItemNotSelectableReason( const CE
 		return NULL;
 
 	CTFItemDefinition *pItemData = pItem->GetStaticData();
+
+	//instead of deleting the item in the panel, grey the panel out.
+	if (!GetItemSchema()->FindItemInWhitelist(pItemData->GetDefinitionIndex()))
+		return "#Econ_GreyOutReason_CannotBeUsedInMod";
 
 	if ( pItemData->GetEquipType() != EEquipType_t::EQUIP_TYPE_ACCOUNT ) 
 		return "#Econ_GreyOutReason_CannotBeUsedByThisClass";
